@@ -1,0 +1,12 @@
+services:
+  copilot:
+    build: .
+    ports:
+      - "8000:8000"
+    volumes:
+      - copilot_data:/app/persist
+    environment:
+      DATA_FILE: /app/persist/data.json
+
+volumes:
+  copilot_data:
