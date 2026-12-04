@@ -1,21 +1,41 @@
 # AI Due Diligence Copilot
 
-A local, fictional-company due diligence MVP. The Northstar Industrial Systems workspace is prepopulated and starts without API credentials. Chat responses use deterministic keyword retrieval and source excerpts; the interface labels this as simulated output. It does not call an LLM or generate embeddings.
+A local-first MVP for reviewing a fictional company’s diligence workspace. The demo is deterministic: it uses keyword-based retrieval and seeded findings, and does not call an LLM or create embeddings.
+
+## Features
+
+- Fictional Northstar Industrial Systems workspace with sample financial history and source documents
+- PDF, DOCX, TXT, CSV, XLSX and XLS extraction; uploads are limited to 25 MB
+- Evidence-ranked risk list and retrieval chat with source excerpts
+- Markdown report generation and download
+- Local JSON persistence; no provider credentials required
+
+## Architecture
+
+```mermaid
+flowchart LR
+  Browser[HTML + CSS + JavaScript] -->|HTTP| API[FastAPI]
+  API --> Extract[Document extractors]
+  Extract --> Chunks[Local searchable chunks]
+  API --> Data[(data.json)]
+  API --> Retrieve[Deterministic keyword retrieval]
+  Retrieve --> Browser
+```
 
 ## Run locally
 
-Python 3.10+ is recommended.
+Python 3.10+:
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-uvicorn main:app --reload
+uvicorn main:app --reload --host 127.0.0.1 --port 8000
 ```
 
-Open http://127.0.0.1:8000. On macOS/Linux, activate with `source .venv/bin/activate`.
+Open `http://127.0.0.1:8000`. On macOS/Linux, activate with `source .venv/bin/activate`.
 
-Uploaded document chunks and report history are stored in `data.json` beside the app. Supported formats: PDF, DOCX, TXT, CSV, XLSX and XLS (25 MB maximum). PDF/DOCX/spreadsheet extractors use PyMuPDF, python-docx, and openpyxl.
+The app stores extracted chunks and report history in `data.json` beside the application by default. Set `DATA_FILE` to choose another path.
 
 ## Docker
 
@@ -23,14 +43,13 @@ Uploaded document chunks and report history are stored in `data.json` beside the
 docker compose up --build
 ```
 
-## Functionality
+The published port binds to loopback (`127.0.0.1:8000`).
 
-- Northstar fictional workspace with FY2023–FY2025 financial data and six sample source documents.
-- Dashboard, financial history, evidence-ranked risk list and retrieval chat.
-- Upload and local extraction into searchable source chunks; source metadata retained.
-- Markdown report creation and download.
-- Demo is local-first; no provider credentials are needed.
+## Checks
 
-## Current limits
+- Focused upload-limit test: `python -m unittest discover -s tests -v` — 1 passed
+- Manual loopback smoke check of `/api/health`, `/api/workspace` and `/openapi.json` passed
 
-This MVP uses local JSON persistence, deterministic lexical retrieval and fixed demo risk findings. It has no authentication, PostgreSQL, vector embeddings, LLM provider, PDF export, or automated test suite. Uploaded files are not retained, only extracted chunks. Demo records reset if `data.json` is deleted. This is a diligence aid, not investment advice.
+## Limits and safety
+
+This is a demo, not investment advice or a production diligence system. It has no authentication, multi-user access, database server, vector search, LLM provider or PDF report export. Uploaded file bytes are processed for extraction; extracted chunks are persisted locally. Keep the service on a trusted local machine. No license file is currently included.
